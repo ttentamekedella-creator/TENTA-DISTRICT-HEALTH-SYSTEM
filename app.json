@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "Tenta District Health System",
+    "slug": "tenta-district-health-system",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.tenta.districthealthsystem",
+      "versionCode": 1,
+      "permissions": [
+        "INTERNET",
+        "CAMERA"
+      ]
+    },
+    "plugins": [],
+    "assetBundlePatterns": [
+      "**/*"
+    ]
+  }
+}
