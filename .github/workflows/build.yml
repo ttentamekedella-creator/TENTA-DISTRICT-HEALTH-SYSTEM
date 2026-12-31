@@ -19,6 +19,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -26,22 +27,25 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Check project files
-        run: |
-          ls -la
-          test -f package.json
-
       - name: Install dependencies
         run: npm install
 
-      - name: Expo prebuild
-        run: npx expo prebuild --platform android --no-install
+      - name: Clean Expo Prebuild
+        run: npx expo prebuild --clean --platform android --no-install
 
-      - name: Build APK
+      - name: Pin Gradle Version
+        run: |
+          sed -i 's#distributionUrl=.*#distributionUrl=https\\://services.gradle.org/distributions/gradle-8.14.3-all.zip#' android/gradle/wrapper/gradle-wrapper.properties
+
+      - name: Verify Gradle
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease
+          ./gradlew --version
+
+      - name: Build APK
+        working-directory: android
+        run: ./gradlew assembleRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
