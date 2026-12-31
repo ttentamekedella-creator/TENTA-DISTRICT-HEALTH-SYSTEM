@@ -22,6 +22,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -35,7 +36,6 @@ jobs:
           echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> $GITHUB_PATH
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)
           echo "SDKMANAGER=$SDKMANAGER" >> $GITHUB_ENV
-          echo "Found SDK Manager: $SDKMANAGER"
 
       - name: Accept Android licenses
         run: |
@@ -43,19 +43,29 @@ jobs:
 
       - name: Install Android packages
         run: |
-          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-37" "build-tools;37.0.0"
 
       - name: Install dependencies
         run: npm install
 
-      - name: Generate Android project
-        run: npx expo prebuild --platform android --no-install
+      - name: Fix Expo SDK dependencies
+        run: npx expo install --fix
 
-      - name: Build Release APK
+      - name: Check Expo configuration
+        run: npx expo-doctor
+
+      - name: Generate Android project
+        run: npx expo prebuild --platform android --no-install --clean
+
+      - name: Show Gradle version
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease
+          ./gradlew --version
+
+      - name: Build Release APK
+        working-directory: android
+        run: ./gradlew assembleRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
