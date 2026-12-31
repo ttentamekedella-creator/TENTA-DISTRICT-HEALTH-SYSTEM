@@ -11,6 +11,9 @@ jobs:
     name: Build Android APK
     runs-on: ubuntu-latest
 
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,27 +29,29 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK packages
+      - name: Configure Android SDK
         run: |
-          sdkmanager "platform-tools"
-          sdkmanager "platforms;android-35"
-          sdkmanager "build-tools;35.0.0"
+          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> $GITHUB_PATH
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)
+          echo "SDKMANAGER=$SDKMANAGER" >> $GITHUB_ENV
+          echo "Found SDK Manager: $SDKMANAGER"
 
-      - name: Check project files
+      - name: Accept Android licenses
         run: |
-          ls -la
-          test -f package.json
+          yes | "$SDKMANAGER" --licenses || true
+
+      - name: Install Android packages
+        run: |
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Install dependencies
         run: npm install
 
-      - name: Expo prebuild
+      - name: Generate Android project
         run: npx expo prebuild --platform android --no-install
 
-      - name: Build APK
+      - name: Build Release APK
         working-directory: android
         run: |
           chmod +x gradlew
