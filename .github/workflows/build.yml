@@ -20,11 +20,6 @@ jobs:
         with:
           node-version: 20
 
-      - name: Check project files
-        run: |
-          ls -la
-          test -f package.json
-
       - name: Install dependencies
         run: npm install
 
@@ -34,11 +29,17 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android build tools
+      - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Expo CLI
-        run: npm install -g expo-cli eas-cli
+      - name: Accept Android SDK Licenses
+        run: yes | sdkmanager --licenses
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager "platform-tools"
+          sdkmanager "platforms;android-35"
+          sdkmanager "build-tools;35.0.0"
 
       - name: Expo Prebuild
         run: npx expo prebuild --platform android --clean
