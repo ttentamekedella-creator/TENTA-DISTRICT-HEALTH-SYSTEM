@@ -4,6 +4,6 @@ buildscript {
         minSdkVersion = 24
         compileSdkVersion = 36
         targetSdkVersion = 36
-        kotlinVersion = "2.1.0"
+        kotlinVersion = "2.3.0"
     }
 }
